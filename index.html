@@ -1,118 +1,178 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Entrar</title>
-<style>
-  * { margin:0; padding:0; box-sizing:border-box; font-family: 'Inter', Arial, sans-serif; }
-  body {
-    height:100vh; display:flex; align-items:center; justify-content:center;
-    background: linear-gradient(135deg, #f7f6f3, #eae7e2);
-    color:#1a1a1a;
-  }
-  .box {
-    background:#fff; padding:40px 36px; border-radius:18px;
-    box-shadow: 0 15px 40px rgba(0,0,0,0.12);
-    width: 320px; text-align:center;
-  }
-  h1 { font-size:1.3rem; font-weight:600; margin-bottom:6px; }
-  p { font-size:0.85rem; color:#666; margin-bottom:22px; }
-  input {
-    width:100%; font-size:1.6rem; letter-spacing:6px; text-align:center;
-    padding:12px 0; border-radius:10px; border:1px solid #ccc; margin-bottom:16px;
-  }
-  button {
-    width:100%; padding:12px 0; border-radius:10px; border:none;
-    background:#222; color:#fff; font-size:1rem; cursor:pointer;
-  }
-  button:hover { background:#444; }
-  .msg { margin-top:14px; font-size:0.85rem; color:#c0392b; min-height:18px; }
-</style>
+  <meta charset="UTF-8">
+  <title>Arranjo de Figuras</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;500&display=swap" rel="stylesheet">
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Inter', sans-serif;
+    }
+
+    body {
+      height: 100vh;
+      overflow: hidden;
+      background: linear-gradient(135deg, #f7f6f3, #eae7e2);
+      color: #1a1a1a;
+    }
+
+    .table {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      perspective: 1200px;
+    }
+
+    .card {
+      position: absolute;
+      width: 120px;
+      height: 160px;
+      border-radius: 14px;
+
+      /* VARIAÇÕES DE COR */
+      background: var(--bg);
+
+      box-shadow: 0 12px 30px rgba(0,0,0,0.15);
+      opacity: 0;
+
+      animation: deal 1s ease forwards, shuffle 6s ease-in-out infinite;
+    }
+
+    /* Paleta mais viva (controlada) */
+    .tone1 { --bg: linear-gradient(145deg, #ffffff, #e3e0db); }
+    .tone2 { --bg: linear-gradient(145deg, #e8eef5, #cfd8e3); } /* azul suave */
+    .tone3 { --bg: linear-gradient(145deg, #e6f0ec, #c8dcd2); } /* verde suave */
+    .tone4 { --bg: linear-gradient(145deg, #f2e9e4, #e0cfc6); } /* terracota */
+    .tone5 { --bg: linear-gradient(145deg, #f0f0f0, #d6d6d6); }
+
+    @keyframes deal {
+      0% {
+        transform: translate(-50%, -50%) scale(0.3);
+        opacity: 0;
+      }
+      60% {
+        transform: translate(var(--x), var(--y)) scale(1.05) rotate(var(--r));
+        opacity: 1;
+      }
+      100% {
+        transform: translate(var(--x), var(--y)) scale(1) rotate(var(--r));
+        opacity: 1;
+      }
+    }
+
+    @keyframes shuffle {
+      0%,100% {
+        transform: translate(var(--x), var(--y)) rotate(var(--r));
+      }
+      50% {
+        transform: translate(calc(var(--x) + 25px), calc(var(--y) - 20px)) rotate(calc(var(--r) + 6deg));
+      }
+    }
+
+    .center {
+      position: relative;
+      z-index: 10;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+
+      opacity: 0;
+      animation: fadeIn 1.2s ease forwards;
+    }
+
+    @keyframes fadeIn {
+      to { opacity: 1; }
+    }
+
+    h1 {
+      font-size: 2.6rem;
+      font-weight: 500;
+      margin-bottom: 40px;
+      letter-spacing: 1px;
+      color: #222;
+    }
+
+    .btn {
+      padding: 14px 42px;
+      border-radius: 999px;
+      border: 1px solid #222;
+      background: rgba(255,255,255,0.6);
+      backdrop-filter: blur(6px);
+      color: #222;
+      text-decoration: none;
+      transition: 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: #222;
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: 0.3s ease;
+      z-index: -1;
+    }
+
+    .btn:hover::after {
+      transform: scaleX(1);
+    }
+
+    .btn:hover {
+      color: #fff;
+      transform: translateY(-2px);
+    }
+
+  </style>
 </head>
+
 <body>
 
-  <div class="box">
-    <h1>🔒 Acesso restrito</h1>
-    <p>Digite o código de 6 dígitos do seu app autenticador</p>
-    <input id="code" type="text" inputmode="numeric" maxlength="6" placeholder="000000" autofocus>
-    <button onclick="checkCode()">Entrar</button>
-    <div class="msg" id="msg"></div>
+  <div class="table" id="table"></div>
+
+  <div class="center">
+    <h1>Arranjo de Figuras</h1>
+    <a href="page1.html" class="btn">Começar</a>
   </div>
 
-<script>
-// ================== CONFIGURAÇÃO ==================
-// Esta é a chave secreta compartilhada com o app autenticador.
-// Troque por uma nova se quiser gerar outra (veja instruções).
-const SECRET_B32 = "UWFZRNFP2K2OG52SUGBENOAT5P3FKF2M";
-// Para onde vai depois de liberar o acesso:
-const DESTINO = "home.html";
-// ====================================================
+  <script>
+    const table = document.getElementById("table");
+    const tones = ["tone1", "tone2", "tone3", "tone4", "tone5"];
 
-function base32ToBytes(base32) {
-  const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
-  let bits = "";
-  for (const c of base32.replace(/=+$/, "").toUpperCase()) {
-    const val = alphabet.indexOf(c);
-    if (val === -1) continue;
-    bits += val.toString(2).padStart(5, "0");
-  }
-  const bytes = [];
-  for (let i = 0; i + 8 <= bits.length; i += 8) {
-    bytes.push(parseInt(bits.substr(i, 8), 2));
-  }
-  return new Uint8Array(bytes);
-}
+    function createCard(i) {
+      const card = document.createElement("div");
+      card.classList.add("card");
 
-async function hmacSha1(keyBytes, msgBytes) {
-  const key = await crypto.subtle.importKey(
-    "raw", keyBytes, { name: "HMAC", hash: "SHA-1" }, false, ["sign"]
-  );
-  const sig = await crypto.subtle.sign("HMAC", key, msgBytes);
-  return new Uint8Array(sig);
-}
+      // adiciona cor variada
+      card.classList.add(tones[Math.floor(Math.random() * tones.length)]);
 
-function counterToBytes(counter) {
-  const buf = new ArrayBuffer(8);
-  const view = new DataView(buf);
-  // JS numbers are safe here for realistic counter sizes
-  view.setUint32(4, counter);
-  return new Uint8Array(buf);
-}
+      const x = Math.random() * window.innerWidth;
+      const y = Math.random() * window.innerHeight;
+      const r = (Math.random() * 40 - 20) + "deg";
 
-async function totpAt(counter) {
-  const keyBytes = base32ToBytes(SECRET_B32);
-  const msgBytes = counterToBytes(counter);
-  const hmac = await hmacSha1(keyBytes, msgBytes);
-  const offset = hmac[hmac.length - 1] & 0xf;
-  const code = ((hmac[offset] & 0x7f) << 24 |
-                (hmac[offset + 1] & 0xff) << 16 |
-                (hmac[offset + 2] & 0xff) << 8 |
-                (hmac[offset + 3] & 0xff)) % 1000000;
-  return code.toString().padStart(6, "0");
-}
+      card.style.setProperty("--x", x + "px");
+      card.style.setProperty("--y", y + "px");
+      card.style.setProperty("--r", r);
 
-async function checkCode() {
-  const input = document.getElementById("code").value.trim();
-  const msg = document.getElementById("msg");
-  const counter = Math.floor(Date.now() / 1000 / 3000);
+      card.style.animationDelay = (i * 0.1) + "s, 2s";
 
-  // aceita a janela atual e a anterior/seguinte (tolerância de relógio)
-  for (const c of [counter, counter - 1, counter + 1]) {
-    const valid = await totpAt(c);
-    if (input === valid) {
-      sessionStorage.setItem("categkids_ok", "1");
-      window.location.href = DESTINO;
-      return;
+      table.appendChild(card);
     }
-  }
-  msg.textContent = "Código incorreto. Tente novamente.";
-}
 
-document.getElementById("code").addEventListener("keydown", (e) => {
-  if (e.key === "Enter") checkCode();
-});
-</script>
+    for (let i = 0; i < 16; i++) {
+      createCard(i);
+    }
+  </script>
 
 </body>
 </html>
